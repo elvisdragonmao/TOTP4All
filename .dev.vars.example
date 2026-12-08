@@ -4,5 +4,3 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
-# Override the production origin in wrangler.jsonc for local development.
-APP_ORIGIN=http://localhost:8787
