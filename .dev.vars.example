@@ -1,0 +1,8 @@
+# Generate with: openssl rand -base64 32
+TOTP_ENCRYPTION_KEY=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+# Optional for localhost. Set to the canonical HTTPS origin in production.
+APP_ORIGIN=http://localhost:8787

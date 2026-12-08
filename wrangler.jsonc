@@ -1,0 +1,19 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "totp4all",
+	"main": "src/worker/index.ts",
+	"compatibility_date": "2026-12-03",
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/api", "/api/*"]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "totp4all",
+			"database_id": "5af6b51a-9c2a-4a33-93b3-88713709d990",
+			"migrations_dir": "migrations"
+		}
+	]
+}
