@@ -1,4 +1,12 @@
-import { CheckIcon, ClockIcon, CopyIcon, GearSixIcon, GlobeIcon, KeyholeIcon, LockKeyIcon, UserCircleIcon, XCircleIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@phosphor-icons/react/Check";
+import { ClockIcon } from "@phosphor-icons/react/Clock";
+import { CopyIcon } from "@phosphor-icons/react/Copy";
+import { GearSixIcon } from "@phosphor-icons/react/GearSix";
+import { GlobeIcon } from "@phosphor-icons/react/Globe";
+import { KeyholeIcon } from "@phosphor-icons/react/Keyhole";
+import { LockKeyIcon } from "@phosphor-icons/react/LockKey";
+import { UserCircleIcon } from "@phosphor-icons/react/UserCircle";
+import { XCircleIcon } from "@phosphor-icons/react/XCircle";
 import { useEffect, useState } from "react";
 import type { Item } from "../shared/types.ts";
 import { copyText, serverTime, type ServerClock } from "./api.ts";

@@ -206,7 +206,7 @@ export async function completeAuth(request: Request, env: Env, url: URL, origin:
 		await env.DB.batch(commands);
 
 		cookies.push(cookie(origin, sessionCookieName(origin), session, sessionLifetime));
-		return redirect(returnTo, cookies);
+		return redirect(returnTo === "/share" ? "/share?auth=done" : returnTo, cookies);
 	} catch (error) {
 		console.error("OAuth callback failed", provider, error instanceof Error ? error.name : "Error");
 		return redirect(returnTo + "?auth=failed", cookies);

@@ -1,4 +1,7 @@
-import { CheckCircleIcon, ImageIcon, KeyIcon, QrCodeIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon } from "@phosphor-icons/react/CheckCircle";
+import { ImageIcon } from "@phosphor-icons/react/Image";
+import { KeyIcon } from "@phosphor-icons/react/Key";
+import { QrCodeIcon } from "@phosphor-icons/react/QrCode";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { algorithms, type Algorithm, type TotpSetup } from "../shared/types.ts";
 import { api } from "./api.ts";

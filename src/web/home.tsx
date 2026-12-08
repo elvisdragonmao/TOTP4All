@@ -1,4 +1,12 @@
-import { ArrowDownIcon, ArrowRightIcon, CaretDownIcon, ClockIcon, CopyIcon, KeyholeIcon, QrCodeIcon, ShieldCheckIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon } from "@phosphor-icons/react/ArrowDown";
+import { ArrowRightIcon } from "@phosphor-icons/react/ArrowRight";
+import { CaretDownIcon } from "@phosphor-icons/react/CaretDown";
+import { ClockIcon } from "@phosphor-icons/react/Clock";
+import { CopyIcon } from "@phosphor-icons/react/Copy";
+import { KeyholeIcon } from "@phosphor-icons/react/Keyhole";
+import { QrCodeIcon } from "@phosphor-icons/react/QrCode";
+import { ShieldCheckIcon } from "@phosphor-icons/react/ShieldCheck";
+import { UsersThreeIcon } from "@phosphor-icons/react/UsersThree";
 import { GoogleHelp } from "./common.tsx";
 import { useI18n } from "./i18n.ts";
 

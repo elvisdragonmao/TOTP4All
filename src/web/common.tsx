@@ -1,4 +1,14 @@
-import { ArrowLeftIcon, ArrowSquareOutIcon, CaretDownIcon, CheckIcon, CircleNotchIcon, GithubLogoIcon, GlobeIcon, GoogleLogoIcon, ShieldCheckIcon, StarIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/ArrowLeft";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/ArrowSquareOut";
+import { CaretDownIcon } from "@phosphor-icons/react/CaretDown";
+import { CheckIcon } from "@phosphor-icons/react/Check";
+import { CircleNotchIcon } from "@phosphor-icons/react/CircleNotch";
+import { GithubLogoIcon } from "@phosphor-icons/react/GithubLogo";
+import { GlobeIcon } from "@phosphor-icons/react/Globe";
+import { GoogleLogoIcon } from "@phosphor-icons/react/GoogleLogo";
+import { ShieldCheckIcon } from "@phosphor-icons/react/ShieldCheck";
+import { StarIcon } from "@phosphor-icons/react/Star";
+import { XIcon } from "@phosphor-icons/react/X";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import type { Session } from "../shared/types.ts";
 import { languages, localizedError, resolveLocale, useI18n, type Locale } from "./i18n.ts";
@@ -53,11 +63,14 @@ export function Footer() {
 				<a className="author-link" href="https://github.com/elvisdragonmao" target="_blank" rel="noreferrer">
 					{t.author}
 				</a>
-				<a className="footer-star" href={repository} target="_blank" rel="noreferrer">
-					<StarIcon size={18} />
-					{t.star}
-					<ArrowSquareOutIcon size={15} />
-				</a>
+				<div className="footer-links">
+					<a href="/privacy">{t.privacy}</a>
+					<a className="footer-star" href={repository} target="_blank" rel="noreferrer">
+						<StarIcon size={18} />
+						{t.star}
+						<ArrowSquareOutIcon size={15} />
+					</a>
+				</div>
 			</div>
 		</footer>
 	);
@@ -148,7 +161,21 @@ export function Notice({ message }: { message: string }) {
 	);
 }
 
-export function LoginPanel({ session, returnTo, retry, error, alternative = false }: { session?: Session; returnTo: "/app" | "/share"; retry?: () => void; error?: unknown; alternative?: boolean }) {
+export function LoginPanel({
+	session,
+	returnTo,
+	retry,
+	error,
+	alternative = false,
+	onProvider
+}: {
+	onProvider?: () => void;
+	session?: Session;
+	returnTo: "/app" | "/share";
+	retry?: () => void;
+	error?: unknown;
+	alternative?: boolean;
+}) {
 	const { t } = useI18n();
 	const failed = new URLSearchParams(window.location.search).get("auth") === "failed";
 	return (
@@ -167,7 +194,7 @@ export function LoginPanel({ session, returnTo, retry, error, alternative = fals
 			{session?.providers.length ? (
 				<div className="login-buttons">
 					{session.providers.map(provider => (
-						<a className="btn btn-lg" key={provider} href={"/api/auth/" + provider + "?return=" + encodeURIComponent(returnTo)}>
+						<a className="btn btn-lg" key={provider} onClick={onProvider} href={"/api/auth/" + provider + "?return=" + encodeURIComponent(returnTo)}>
 							{provider === "google" ? <GoogleLogoIcon size={24} weight="bold" /> : <GithubLogoIcon size={24} weight="fill" />}
 							{provider === "google" ? t.continueGoogle : t.continueGitHub}
 						</a>

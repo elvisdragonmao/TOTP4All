@@ -938,3 +938,38 @@ dialog::backdrop {
 		scroll-behavior: auto;
 	}
 }
+
+.footer-links {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.65rem 1.35rem;
+}
+
+.footer-links a:hover {
+	color: var(--ink);
+}
+
+.privacy-page {
+	max-width: 47rem;
+	display: grid;
+	gap: 1.45rem;
+	line-height: 1.7;
+}
+
+.privacy-page h1 {
+	font-size: clamp(2rem, 4vw, 3rem);
+	line-height: 1.13;
+	font-weight: 730;
+	letter-spacing: -0.05em;
+}
+
+.privacy-page h2 {
+	font-size: 1.25rem;
+	font-weight: 680;
+	margin-bottom: 0.35rem;
+}
+
+.privacy-page p {
+	color: var(--muted);
+}

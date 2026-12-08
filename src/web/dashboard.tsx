@@ -1,4 +1,7 @@
-import { ArrowClockwiseIcon, KeyholeIcon, MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react/ArrowClockwise";
+import { KeyholeIcon } from "@phosphor-icons/react/Keyhole";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/MagnifyingGlass";
+import { PlusIcon } from "@phosphor-icons/react/Plus";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { Item, Viewer } from "../shared/types.ts";

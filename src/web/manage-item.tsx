@@ -1,4 +1,11 @@
-import { ArrowClockwiseIcon, EnvelopeSimpleIcon, GithubLogoIcon, GoogleLogoIcon, LinkIcon, TrashIcon, UserPlusIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react/ArrowClockwise";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react/EnvelopeSimple";
+import { GithubLogoIcon } from "@phosphor-icons/react/GithubLogo";
+import { GoogleLogoIcon } from "@phosphor-icons/react/GoogleLogo";
+import { LinkIcon } from "@phosphor-icons/react/Link";
+import { TrashIcon } from "@phosphor-icons/react/Trash";
+import { UserPlusIcon } from "@phosphor-icons/react/UserPlus";
+import { XIcon } from "@phosphor-icons/react/X";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { accessOptions, grantKinds, type Access, type GrantKind, type Item, type Sharing } from "../shared/types.ts";

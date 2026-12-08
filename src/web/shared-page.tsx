@@ -1,6 +1,8 @@
-import { BookmarkSimpleIcon, CheckIcon, KeyholeIcon } from "@phosphor-icons/react";
+import { BookmarkSimpleIcon } from "@phosphor-icons/react/BookmarkSimple";
+import { CheckIcon } from "@phosphor-icons/react/Check";
+import { KeyholeIcon } from "@phosphor-icons/react/Keyhole";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Session } from "../shared/types.ts";
 import { ApiError, api, useShared } from "./api.ts";
 import { LoginPanel, Status } from "./common.tsx";
@@ -9,29 +11,38 @@ import { ItemCard } from "./item-card.tsx";
 
 const storageKey = "totp4all:share-return";
 
-export function rememberShareForLogin(token: string) {
-	sessionStorage.setItem(storageKey, token);
-}
-
 function readShareToken() {
 	const fragment = window.location.hash.slice(1);
-	const candidate = fragment || sessionStorage.getItem(storageKey) || "";
+	const returned = ["done", "failed"].includes(new URLSearchParams(location.search).get("auth") ?? "");
+	const candidate = fragment || (returned ? sessionStorage.getItem(storageKey) : null) || "";
 	return /^[A-Za-z0-9_-]{43}$/.test(candidate) ? candidate : null;
 }
 
 export default function SharedPage({ session, sessionError, retrySession }: { session?: Session; sessionError?: unknown; retrySession: () => void }) {
 	const { t } = useI18n();
 	const client = useQueryClient();
-	const [token] = useState(readShareToken);
+	const [token, setToken] = useState(readShareToken);
 	const [error, setError] = useState<unknown>();
 	const [saving, setSaving] = useState(false);
 	const [switching, setSwitching] = useState(false);
 	const shared = useShared(token, session?.user?.id, Boolean(session));
 
-	if (token && !window.location.hash) {
-		window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + token);
+	useEffect(() => {
+		if (token && !location.hash) {
+			const url = new URL(location.href);
+			url.hash = token;
+			if (url.searchParams.get("auth") === "done") url.searchParams.delete("auth");
+			history.replaceState(null, "", url);
+		}
 		sessionStorage.removeItem(storageKey);
-	}
+		const readFragment = () => {
+			setToken(readShareToken());
+			setSwitching(false);
+			setError(undefined);
+		};
+		window.addEventListener("hashchange", readFragment);
+		return () => window.removeEventListener("hashchange", readFragment);
+	}, [token]);
 
 	async function save() {
 		setSaving(true);
@@ -47,13 +58,13 @@ export default function SharedPage({ session, sessionError, retrySession }: { se
 	}
 
 	function remember() {
-		if (token) rememberShareForLogin(token);
+		if (token) sessionStorage.setItem(storageKey, token);
 	}
 
 	if (switching || (shared.error instanceof ApiError && shared.error.status === 401)) {
 		return (
-			<main id="content" className="center-main" onClickCapture={remember}>
-				<LoginPanel session={session} error={sessionError} retry={retrySession} returnTo="/share" alternative={switching} />
+			<main id="content" className="center-main">
+				<LoginPanel session={session} error={sessionError} retry={retrySession} returnTo="/share" alternative={switching} onProvider={remember} />
 			</main>
 		);
 	}

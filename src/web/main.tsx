@@ -1,4 +1,4 @@
-import { SignOutIcon } from "@phosphor-icons/react";
+import { SignOutIcon } from "@phosphor-icons/react/SignOut";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -6,6 +6,7 @@ import { api, useSession } from "./api.ts";
 import { Footer, Header, LoginPanel, Status } from "./common.tsx";
 import { Home } from "./home.tsx";
 import { LocaleContext, resolveLocale, useI18n, type Locale } from "./i18n.ts";
+import { Privacy } from "./privacy.tsx";
 import "./styles.css";
 
 const Dashboard = lazy(() => import("./dashboard.tsx"));
@@ -27,10 +28,10 @@ function App({ onLocale }: { onLocale: (locale: Locale) => void }) {
 
 	useEffect(() => {
 		document.documentElement.lang = locale;
-		const title = path === "/app" ? t.dashboard : path === "/share" ? t.sharedTitle : t.title;
+		const title = path === "/app" ? t.dashboard : path === "/share" ? t.sharedTitle : path === "/privacy" ? t.privacy : t.title;
 		document.title = "TOTP4All · " + title;
 		document.querySelector('meta[name="description"]')?.setAttribute("content", t.summary);
-		if (path !== "/") {
+		if (path !== "/" && path !== "/privacy") {
 			const tag = document.createElement("meta");
 			tag.name = "robots";
 			tag.content = "noindex, nofollow";
@@ -104,6 +105,8 @@ function App({ onLocale }: { onLocale: (locale: Locale) => void }) {
 							/>
 						</main>
 					)
+				) : path === "/privacy" ? (
+					<Privacy />
 				) : path === "/share" ? (
 					<SharedPage
 						session={session.data}

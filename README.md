@@ -36,7 +36,7 @@ pnpm build
 
 ## Cloudflare Workers
 
-`wrangler.jsonc` defines the Worker, static assets, and D1 binding. For a new instance, create a D1 database and replace the database ID in that file.
+`wrangler.jsonc` defines the Worker, static assets, and D1 binding. For a new instance, create a D1 database and replace the database ID, custom domain and `APP_ORIGIN` in that file.
 
 ```sh
 pnpm exec wrangler d1 create totp4all
