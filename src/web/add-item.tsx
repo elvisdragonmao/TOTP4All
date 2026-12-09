@@ -2,13 +2,15 @@ import { CheckCircleIcon } from "@phosphor-icons/react/CheckCircle";
 import { ImageIcon } from "@phosphor-icons/react/Image";
 import { KeyIcon } from "@phosphor-icons/react/Key";
 import { QrCodeIcon } from "@phosphor-icons/react/QrCode";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
+import { otpUriMaxLength, readOtpUri } from "../shared/setup.ts";
 import { algorithms, type Algorithm, type TotpSetup } from "../shared/types.ts";
 import { api } from "./api.ts";
 import { GoogleHelp, Modal } from "./common.tsx";
 import { localizedError, useI18n } from "./i18n.ts";
 
 const initial: TotpSetup = { name: "", account: "", secret: "", algorithm: "SHA1", digits: 6, period: 30 };
+const otpUri = /^otpauth(?:-migration)?:/i;
 
 export function AddItem({ onClose, onAdded }: { onClose: () => void; onAdded: () => Promise<void> }) {
 	const { t } = useI18n();
@@ -20,6 +22,7 @@ export function AddItem({ onClose, onAdded }: { onClose: () => void; onAdded: ()
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<unknown>();
 	const scanCounter = useRef(0);
+	const pendingUri = mode === "secret" && otpUri.test(draft.secret.trimStart());
 
 	function update<K extends keyof TotpSetup>(key: K, value: TotpSetup[K]) {
 		setDraft(current => ({ ...current, [key]: value }));
@@ -54,6 +57,38 @@ export function AddItem({ onClose, onAdded }: { onClose: () => void; onAdded: ()
 		setMode(next);
 	}
 
+	function importUri(value: string) {
+		++scanCounter.current;
+		setScanning(false);
+		setQrReady(false);
+		setMode("secret");
+		try {
+			const setup = readOtpUri(value);
+			setDraft(setup);
+			setError(undefined);
+			return setup;
+		} catch (cause) {
+			update("secret", value);
+			setError(cause instanceof Error && cause.message === "invalid_qr" ? new Error("invalid_otp_uri") : cause);
+		}
+	}
+
+	function paste(event: ClipboardEvent<HTMLDialogElement>) {
+		if (saving) return;
+		const text = event.clipboardData.getData("text/plain").trim();
+		if (otpUri.test(text)) {
+			event.preventDefault();
+			importUri(text);
+			return;
+		}
+		if (mode !== "qr") return;
+		const image = Array.from(event.clipboardData.files).find(file => file.type.startsWith("image/"));
+		if (image) {
+			event.preventDefault();
+			void scan(image);
+		}
+	}
+
 	useEffect(
 		() => () => {
 			++scanCounter.current;
@@ -64,10 +99,12 @@ export function AddItem({ onClose, onAdded }: { onClose: () => void; onAdded: ()
 	async function submit(event: FormEvent) {
 		event.preventDefault();
 		if (mode === "qr" && !qrReady) return;
+		const setup = pendingUri ? importUri(draft.secret.trim()) : draft;
+		if (!setup) return;
 		setSaving(true);
 		setError(undefined);
 		try {
-			await api("/items", "POST", draft);
+			await api("/items", "POST", setup);
 			await onAdded();
 		} catch (cause) {
 			setError(cause);
@@ -78,22 +115,12 @@ export function AddItem({ onClose, onAdded }: { onClose: () => void; onAdded: ()
 	return (
 		<Modal
 			title={t.addTitle}
+			onPaste={paste}
 			onClose={() => {
 				if (!saving) onClose();
 			}}
 		>
-			<form
-				className="form-stack"
-				onSubmit={submit}
-				onPaste={event => {
-					if (mode !== "qr" || saving) return;
-					const image = Array.from(event.clipboardData.files).find(file => file.type.startsWith("image/"));
-					if (image) {
-						event.preventDefault();
-						void scan(image);
-					}
-				}}
-			>
+			<form className="form-stack" onSubmit={submit}>
 				<div className="form-tabs">
 					<button className="btn" type="button" disabled={saving} aria-pressed={mode === "qr"} onClick={() => chooseMode("qr")}>
 						<QrCodeIcon size={21} />
@@ -134,31 +161,40 @@ export function AddItem({ onClose, onAdded }: { onClose: () => void; onAdded: ()
 						/>
 					</label>
 				)}
+				{mode === "secret" && (
+					<label className="form-field">
+						{t.secret}
+						<input
+							className="input font-mono"
+							type="password"
+							value={draft.secret}
+							onChange={event => {
+								update("secret", event.target.value);
+								setError(undefined);
+							}}
+							onBlur={event => {
+								const value = event.target.value.trim();
+								if (!saving && otpUri.test(value)) importUri(value);
+							}}
+							maxLength={otpUriMaxLength}
+							autoComplete="off"
+							autoFocus
+							spellCheck={false}
+							disabled={saving}
+							required
+						/>
+					</label>
+				)}
 				{(mode === "secret" || qrReady) && (
 					<>
 						<label className="form-field">
 							{t.serviceName}
-							<input className="input" value={draft.name} placeholder={t.namePlaceholder} onChange={event => update("name", event.target.value)} maxLength={100} required />
+							<input className="input" value={draft.name} placeholder={t.namePlaceholder} onChange={event => update("name", event.target.value)} maxLength={100} required={!pendingUri} />
 						</label>
 						<label className="form-field">
 							{t.account}
 							<input className="input" value={draft.account} onChange={event => update("account", event.target.value)} maxLength={150} />
 						</label>
-						{mode === "secret" && (
-							<label className="form-field">
-								{t.secret}
-								<input
-									className="input font-mono"
-									type="password"
-									value={draft.secret}
-									onChange={event => update("secret", event.target.value)}
-									maxLength={512}
-									autoComplete="off"
-									spellCheck={false}
-									required
-								/>
-							</label>
-						)}
 						<details className="adjust-settings">
 							<summary>{t.manualSettings}</summary>
 							<div className="settings-fields">

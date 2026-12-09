@@ -1,6 +1,7 @@
 import { algorithms, type TotpSetup } from "./types.ts";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+export const otpUriMaxLength = 4096;
 
 export function decodeBase32(value: string) {
 	const match = /^([A-Z2-7]+)(=*)$/.exec(value.toUpperCase().replace(/[\s-]/g, ""));
@@ -35,13 +36,18 @@ export function normalizeSecret(value: string) {
 }
 
 export function readOtpUri(input: string): TotpSetup {
-	if (input.length > 4096) throw new Error("invalid_qr");
+	if (input.length > otpUriMaxLength) throw new Error("invalid_qr");
 	const url = URL.parse(input.trim());
 	if (url?.protocol === "otpauth-migration:") throw new Error("export_qr");
 	if (!url || url.protocol !== "otpauth:" || url.host !== "totp" || url.username || url.password || url.hash) throw new Error("invalid_qr");
 
 	const params = url.searchParams;
-	const label = decodeURIComponent(url.pathname.slice(1)).trim();
+	let label: string;
+	try {
+		label = decodeURIComponent(url.pathname.slice(1)).trim();
+	} catch {
+		throw new Error("invalid_qr");
+	}
 	const divider = label.indexOf(":");
 	const issuer = (params.get("issuer") || (divider !== -1 ? label.slice(0, divider) : "")).trim();
 	const account = (divider !== -1 ? label.slice(divider + 1) : label).trim();

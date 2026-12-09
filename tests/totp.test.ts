@@ -41,11 +41,20 @@ test("uses the next code exactly at the time boundary and keeps leading zeros", 
 test("reads standard QR metadata and validates input secrets", () => {
 	const setup = readOtpUri("otpauth://totp/Example%3Ateam%40example.org?secret=jbsw-y3dp-ehpk-3pxp&issuer=Example&algorithm=sha256&digits=8&period=45");
 	assert.deepEqual(setup, { name: "Example", account: "team@example.org", secret: "JBSWY3DPEHPK3PXP", algorithm: "SHA256", digits: 8, period: 45 });
+	assert.deepEqual(readOtpUri("  otpauth://totp/Google%3Aclub%40example.org?secret=jbswy3dpehpk3pxp&issuer=Google\n"), {
+		name: "Google",
+		account: "club@example.org",
+		secret: "JBSWY3DPEHPK3PXP",
+		algorithm: "SHA1",
+		digits: 6,
+		period: 30
+	});
 	assert.equal(normalizeSecret("nbsw y3dp ehpk 3pxp my======"), "NBSWY3DPEHPK3PXPMY");
 	assert.throws(() => normalizeSecret("JBSWY3DPEHPK3PXPMZ"), /invalid_secret/);
 	assert.throws(() => normalizeSecret("JBSWY3DPEHPK3PXP="), /invalid_secret/);
 	assert.throws(() => readOtpUri("otpauth://hotp/test?secret=JBSWY3DPEHPK3PXP"), /invalid_qr/);
 	assert.throws(() => readOtpUri("otpauth://totp/test?secret=JBSWY3DPEHPK3PXP&period=1e2"), /invalid_qr/);
+	assert.throws(() => readOtpUri("otpauth://totp/%FF?secret=JBSWY3DPEHPK3PXP"), /invalid_qr/);
 	assert.throws(() => readOtpUri("otpauth-migration://offline?data=test"), /export_qr/);
 });
 

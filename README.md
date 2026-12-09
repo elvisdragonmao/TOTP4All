@@ -1,6 +1,6 @@
 # TOTP4All
 
-Share live two-factor verification codes with a club or team. Import an authenticator setup QR screenshot or enter a Base32 key, then add people to the allowlist or share a link.
+Share live two-factor verification codes with a club or team. Import an authenticator setup QR screenshot, enter a Base32 key, or paste an `otpauth://totp/` setup link. Then add people to the allowlist or share a link.
 
 - **Selected people** gives access to the owner and allowlist.
 - **Anyone signed in with the link** requires a TOTP4All account.

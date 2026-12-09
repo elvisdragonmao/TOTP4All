@@ -9,7 +9,7 @@ import { GoogleLogoIcon } from "@phosphor-icons/react/GoogleLogo";
 import { ShieldCheckIcon } from "@phosphor-icons/react/ShieldCheck";
 import { StarIcon } from "@phosphor-icons/react/Star";
 import { XIcon } from "@phosphor-icons/react/X";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ClipboardEventHandler, type ReactNode } from "react";
 import type { Session } from "../shared/types.ts";
 import { languages, localizedError, resolveLocale, useI18n, type Locale } from "./i18n.ts";
 
@@ -90,7 +90,7 @@ export function GoogleHelp({ setup = false }: { setup?: boolean }) {
 	);
 }
 
-export function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+export function Modal({ title, children, onClose, onPaste }: { title: string; children: ReactNode; onClose: () => void; onPaste?: ClipboardEventHandler<HTMLDialogElement> }) {
 	const ref = useRef<HTMLDialogElement>(null);
 	const titleId = useId();
 	const { t } = useI18n();
@@ -105,6 +105,7 @@ export function Modal({ title, children, onClose }: { title: string; children: R
 			ref={ref}
 			className="modal"
 			aria-labelledby={titleId}
+			onPaste={onPaste}
 			onCancel={event => {
 				event.preventDefault();
 				onClose();
