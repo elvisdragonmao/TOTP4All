@@ -34,6 +34,8 @@ pnpm test
 pnpm build
 ```
 
+The build generates static HTML for the English, Traditional Chinese, and Simplified Chinese home and privacy pages. It also generates `sitemap.xml` and `robots.txt`. Set the public origin in `scripts/prerender.tsx` when deploying to a different domain.
+
 ## Cloudflare Workers
 
 `wrangler.jsonc` defines the Worker, static assets, and D1 binding. For a new instance, create a D1 database and replace the database ID, custom domain and `APP_ORIGIN` in that file.

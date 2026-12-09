@@ -7,11 +7,12 @@ import { KeyholeIcon } from "@phosphor-icons/react/Keyhole";
 import { QrCodeIcon } from "@phosphor-icons/react/QrCode";
 import { ShieldCheckIcon } from "@phosphor-icons/react/ShieldCheck";
 import { UsersThreeIcon } from "@phosphor-icons/react/UsersThree";
+import { dashboardPath } from "../shared/site.ts";
 import { GoogleHelp } from "./common.tsx";
 import { useI18n } from "./i18n.ts";
 
 export function Home({ signedIn }: { signedIn: boolean }) {
-	const { t } = useI18n();
+	const { locale, t } = useI18n();
 	const steps = [
 		{ icon: QrCodeIcon, title: t.stepSetup, description: t.stepSetupBody },
 		{ icon: UsersThreeIcon, title: t.stepShare, description: t.stepShareBody },
@@ -28,7 +29,7 @@ export function Home({ signedIn }: { signedIn: boolean }) {
 					</h1>
 					<p>{t.heroBody}</p>
 					<div className="hero-actions">
-						<a className="btn btn-primary btn-lg" href="/app">
+						<a className="btn btn-primary btn-lg" href={dashboardPath(locale)}>
 							{signedIn ? t.dashboard : t.getStarted}
 							<ArrowRightIcon size={21} weight="bold" />
 						</a>

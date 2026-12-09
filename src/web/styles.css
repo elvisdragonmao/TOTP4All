@@ -163,6 +163,45 @@ button:disabled {
 .language-control > svg:last-child {
 	pointer-events: none;
 }
+
+.language-menu {
+	position: relative;
+}
+
+.language-menu summary {
+	list-style: none;
+	padding-block: 0.5rem;
+}
+
+.language-menu summary::-webkit-details-marker {
+	display: none;
+}
+
+.language-menu ul {
+	position: absolute;
+	z-index: 2;
+	inset-inline-end: 0;
+	top: calc(100% + 0.3rem);
+	min-width: 8.5rem;
+	padding: 0.3rem;
+	border: 1px solid var(--line);
+	border-radius: 0.6rem;
+	background: var(--surface-raised);
+}
+
+.language-menu a {
+	display: block;
+	padding: 0.5rem 0.7rem;
+	border-radius: 0.35rem;
+	white-space: nowrap;
+}
+
+.language-menu a:hover,
+.language-menu a[aria-current="page"] {
+	color: var(--accent);
+	background: var(--surface);
+}
+
 .btn {
 	font-size: 1rem;
 	font-weight: 650;

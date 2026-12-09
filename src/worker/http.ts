@@ -1,4 +1,5 @@
 export interface Env {
+	ASSETS: Fetcher;
 	DB: D1Database;
 	APP_ORIGIN?: string;
 	TOTP_ENCRYPTION_KEY?: string;

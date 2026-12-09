@@ -11,5 +11,5 @@
 		"jsx": "react-jsx",
 		"types": ["vite/client", "node"]
 	},
-	"include": ["src/web", "src/shared", "vite.config.ts"]
+	"include": ["src/web", "src/shared", "scripts/prerender.tsx", "vite.config.ts"]
 }

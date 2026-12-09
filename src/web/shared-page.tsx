@@ -3,6 +3,7 @@ import { CheckIcon } from "@phosphor-icons/react/Check";
 import { KeyholeIcon } from "@phosphor-icons/react/Keyhole";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { dashboardPath, publicPath } from "../shared/site.ts";
 import type { Session } from "../shared/types.ts";
 import { ApiError, api, useShared } from "./api.ts";
 import { LoginPanel, Status } from "./common.tsx";
@@ -19,7 +20,7 @@ function readShareToken() {
 }
 
 export default function SharedPage({ session, sessionError, retrySession }: { session?: Session; sessionError?: unknown; retrySession: () => void }) {
-	const { t } = useI18n();
+	const { locale, t } = useI18n();
 	const client = useQueryClient();
 	const [token, setToken] = useState(readShareToken);
 	const [error, setError] = useState<unknown>();
@@ -85,7 +86,7 @@ export default function SharedPage({ session, sessionError, retrySession }: { se
 							</button>
 						</div>
 					) : null}
-					<a className="inline-link back-link" href={session?.user ? "/app" : "/"}>
+					<a className="inline-link back-link" href={session?.user ? dashboardPath(locale) : publicPath("home", locale)}>
 						{session?.user ? t.dashboard : t.backHome}
 					</a>
 				</section>

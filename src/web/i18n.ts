@@ -1,8 +1,9 @@
 import { createContext, useContext } from "react";
+import type { Locale } from "../shared/site.ts";
 
 const en = {
-	title: "Shared two-factor codes",
-	summary: "Share live two-factor authentication codes with your club or team using TOTP4All.",
+	title: "Share Two-Factor Authentication Codes",
+	summary: "Share live TOTP codes with your club or team. Import an authenticator QR code, setup link, or secret key and choose who can view each code.",
 	home: "Home",
 	language: "Language",
 	guide: "How it works",
@@ -10,7 +11,8 @@ const en = {
 	signIn: "Sign in",
 	signOut: "Sign out",
 	star: "Star on GitHub",
-	privacy: "Privacy",
+	privacy: "Privacy Policy",
+	privacySummary: "Learn what TOTP4All stores and how it handles sign-in, authenticator keys, and sharing permissions.",
 	headline: "Two-factor codes,",
 	headlineAccent: "shared with your team.",
 	heroBody: "Give your club or team access to live verification codes for shared accounts, even when the person who set up 2FA is away.",
@@ -137,7 +139,7 @@ type Dictionary = typeof en;
 
 const zhTW: Dictionary = {
 	title: "共用兩步驟驗證碼",
-	summary: "使用 TOTP4All 與社團或團隊共用即時兩步驟驗證碼。",
+	summary: "與社團或團隊共用即時兩步驟驗證碼（TOTP）。匯入驗證器的 QR 碼、設定連結或密鑰，並指定誰能查看各組驗證碼。",
 	home: "首頁",
 	language: "語言",
 	guide: "使用方式",
@@ -146,6 +148,7 @@ const zhTW: Dictionary = {
 	signOut: "登出",
 	star: "在 GitHub 給顆星",
 	privacy: "隱私權政策",
+	privacySummary: "了解 TOTP4All 儲存哪些資料，以及如何處理登入、驗證器密鑰和共用權限。",
 	headline: "兩步驟驗證碼，",
 	headlineAccent: "和團隊一起用。",
 	heroBody: "讓社團或團隊成員自行取得共用帳號的即時驗證碼，設定驗證的人不在也能登入。",
@@ -269,7 +272,7 @@ const zhTW: Dictionary = {
 
 const zhCN: Dictionary = {
 	title: "共享两步验证验证码",
-	summary: "使用 TOTP4All 与社团或团队共享实时两步验证验证码。",
+	summary: "与社团或团队共享实时两步验证验证码（TOTP）。导入验证器的二维码、设置链接或密钥，并指定谁可以查看每组验证码。",
 	home: "首页",
 	language: "语言",
 	guide: "使用方法",
@@ -278,6 +281,7 @@ const zhCN: Dictionary = {
 	signOut: "退出登录",
 	star: "在 GitHub 点亮星标",
 	privacy: "隐私政策",
+	privacySummary: "了解 TOTP4All 保存哪些数据，以及如何处理登录、验证器密钥和共享权限。",
 	headline: "两步验证验证码，",
 	headlineAccent: "和团队一起用。",
 	heroBody: "让社团或团队成员自行获取共享账号的实时验证码，设置验证的人不在也能登录。",
@@ -399,15 +403,10 @@ const zhCN: Dictionary = {
 	copyError: "无法复制到剪贴板。"
 };
 
-const dictionaries = { en, "zh-TW": zhTW, "zh-CN": zhCN };
-export type Locale = keyof typeof dictionaries;
+export const dictionaries = { en, "zh-TW": zhTW, "zh-CN": zhCN };
 export type Message = keyof Dictionary;
 
 export const languages: Record<Locale, string> = { en: "English", "zh-TW": "繁體中文", "zh-CN": "简体中文" };
-
-export function resolveLocale(value: string | null): Locale {
-	return value === "zh-TW" || value === "zh-CN" ? value : "en";
-}
 
 export const LocaleContext = createContext<Locale>("en");
 

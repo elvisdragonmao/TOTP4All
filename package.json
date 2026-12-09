@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build": "vite build",
+		"build": "vite build && vite build --ssr scripts/prerender.tsx --outDir dist/.prerender && node dist/.prerender/prerender.js",
 		"db:migrate:local": "wrangler d1 migrations apply DB --local",
 		"db:migrate:remote": "wrangler d1 migrations apply DB --remote",
 		"deploy": "pnpm build && wrangler deploy",

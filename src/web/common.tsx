@@ -10,18 +10,20 @@ import { ShieldCheckIcon } from "@phosphor-icons/react/ShieldCheck";
 import { StarIcon } from "@phosphor-icons/react/Star";
 import { XIcon } from "@phosphor-icons/react/X";
 import { useEffect, useId, useRef, type ClipboardEventHandler, type ReactNode } from "react";
+import { dashboardPath, languageTags, locales, publicPath, resolveLocale, type Locale, type PublicPageName } from "../shared/site.ts";
 import type { Session } from "../shared/types.ts";
-import { languages, localizedError, resolveLocale, useI18n, type Locale } from "./i18n.ts";
+import { languages, localizedError, useI18n } from "./i18n.ts";
 
 export const repository = "https://github.com/elvisdragonmao/TOTP4All";
 export const googleSettings = "https://myaccount.google.com/two-step-verification/authenticator";
 
-export function Header({ dashboard, onLocale, userActions }: { dashboard: boolean; onLocale: (locale: Locale) => void; userActions?: ReactNode }) {
+export function Header({ dashboard, publicPage, onLocale, userActions }: { dashboard: boolean; publicPage?: PublicPageName; onLocale?: (locale: Locale) => void; userActions?: ReactNode }) {
 	const { t, locale } = useI18n();
+	const home = publicPath("home", locale);
 	return (
 		<header className="site-header">
 			<div className="shell header-inner">
-				<a href="/" className="brand" aria-label={t.home + " · TOTP4All"}>
+				<a href={home} className="brand" aria-label={t.home + " · TOTP4All"}>
 					<span className="brand-icon">
 						<ShieldCheckIcon size={23} weight="bold" />
 					</span>
@@ -30,22 +32,41 @@ export function Header({ dashboard, onLocale, userActions }: { dashboard: boolea
 					</span>
 				</a>
 				<nav className="header-nav" aria-label="TOTP4All">
-					<a className="guide-nav" href="/#guide">
+					<a className="guide-nav" href={home + "#guide"}>
 						{t.guide}
 					</a>
-					<label className="language-control" title={t.language}>
-						<GlobeIcon size={20} aria-hidden />
-						<select aria-label={t.language} value={locale} onChange={event => onLocale(resolveLocale(event.target.value))}>
-							{Object.entries(languages).map(([value, label]) => (
-								<option value={value} key={value}>
-									{label}
-								</option>
-							))}
-						</select>
-						<CaretDownIcon size={13} aria-hidden />
-					</label>
+					{publicPage ? (
+						<details className="language-menu">
+							<summary className="language-control" aria-label={t.language + " · " + languages[locale]}>
+								<GlobeIcon size={20} aria-hidden />
+								{languages[locale]}
+								<CaretDownIcon size={13} aria-hidden />
+							</summary>
+							<ul>
+								{locales.map(value => (
+									<li key={value}>
+										<a href={publicPath(publicPage, value)} hrefLang={languageTags[value]} lang={languageTags[value]} aria-current={value === locale ? "page" : undefined}>
+											{languages[value]}
+										</a>
+									</li>
+								))}
+							</ul>
+						</details>
+					) : (
+						<label className="language-control" title={t.language}>
+							<GlobeIcon size={20} aria-hidden />
+							<select aria-label={t.language} value={locale} onChange={event => onLocale?.(resolveLocale(event.target.value))}>
+								{locales.map(value => (
+									<option value={value} key={value}>
+										{languages[value]}
+									</option>
+								))}
+							</select>
+							<CaretDownIcon size={13} aria-hidden />
+						</label>
+					)}
 					{userActions ?? (
-						<a href="/app" className="btn btn-sm header-button">
+						<a href={dashboardPath(locale)} className="btn btn-sm header-button">
 							{dashboard ? t.dashboard : t.signIn}
 						</a>
 					)}
@@ -56,7 +77,7 @@ export function Header({ dashboard, onLocale, userActions }: { dashboard: boolea
 }
 
 export function Footer() {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	return (
 		<footer className="site-footer">
 			<div className="shell footer-inner">
@@ -64,7 +85,7 @@ export function Footer() {
 					{t.author}
 				</a>
 				<div className="footer-links">
-					<a href="/privacy">{t.privacy}</a>
+					<a href={publicPath("privacy", locale)}>{t.privacy}</a>
 					<a className="footer-star" href={repository} target="_blank" rel="noreferrer">
 						<StarIcon size={18} />
 						{t.star}
@@ -177,7 +198,7 @@ export function LoginPanel({
 	error?: unknown;
 	alternative?: boolean;
 }) {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
 	const failed = new URLSearchParams(window.location.search).get("auth") === "failed";
 	return (
 		<section className="center-panel login-panel">
@@ -202,7 +223,7 @@ export function LoginPanel({
 					))}
 				</div>
 			) : null}
-			<a className="inline-link back-link" href="/">
+			<a className="inline-link back-link" href={publicPath("home", locale)}>
 				<ArrowLeftIcon size={17} />
 				{t.backHome}
 			</a>

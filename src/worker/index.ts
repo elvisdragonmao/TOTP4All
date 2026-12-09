@@ -1,9 +1,9 @@
+import { findPublicRoute, publicPath, resolveLocale } from "../shared/site.ts";
 import { beginAuth, completeAuth, enabledProviders, getViewer, signOut } from "./auth.ts";
 import { appOrigin, HttpError, json, readJson, type Env } from "./http.ts";
 import { addGrant, createItem, deleteItem, forgetShared, getShared, getSharing, listItems, removeGrant, rotateLink, saveShared, updateItem } from "./items.ts";
 
-async function handle(request: Request, env: Env) {
-	const url = new URL(request.url);
+async function handleApi(request: Request, env: Env, url: URL) {
 	const { pathname } = url;
 	const { method } = request;
 	const origin = appOrigin(url, env);
@@ -45,7 +45,19 @@ async function handle(request: Request, env: Env) {
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		try {
-			return await handle(request, env);
+			const url = new URL(request.url);
+			if (url.pathname === "/api" || url.pathname.startsWith("/api/")) return await handleApi(request, env, url);
+
+			const legacyLocale = url.searchParams.get("lang");
+			if (legacyLocale !== null && (request.method === "GET" || request.method === "HEAD")) {
+				const route = findPublicRoute(url.pathname);
+				if (route?.locale === "en") {
+					url.pathname = publicPath(route.page, resolveLocale(legacyLocale));
+					url.searchParams.delete("lang");
+					return new Response(null, { status: 308, headers: { Location: url.pathname + url.search } });
+				}
+			}
+			return await env.ASSETS.fetch(request);
 		} catch (error) {
 			if (error instanceof HttpError) return json({ error: error.code }, error.status);
 			console.error("TOTP4All request failed", error instanceof Error ? error.name : "Error");
