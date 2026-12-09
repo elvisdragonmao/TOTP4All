@@ -7,6 +7,7 @@
 	"routes": [{ "pattern": "totp.emtech.cc", "custom_domain": true }],
 	"vars": { "APP_ORIGIN": "https://totp.emtech.cc" },
 	"compatibility_date": "2026-12-03",
+	"compatibility_flags": ["fetch_redirect_error"],
 	"assets": {
 		"directory": "./dist",
 		"not_found_handling": "single-page-application",
