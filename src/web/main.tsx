@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { findPublicRoute, languageTags, publicPath, resolveLocale, siteName, type Locale } from "../shared/site.ts";
+import { trackPageview } from "./analytics.ts";
 import { api, useSession } from "./api.ts";
 import { Footer, Header, LoginPanel, Status } from "./common.tsx";
 import { LocaleContext, useI18n } from "./i18n.ts";
@@ -115,6 +116,8 @@ function Root() {
 		</QueryClientProvider>
 	);
 }
+
+if (publicRoute) trackPageview(publicPath(publicRoute.page, publicRoute.locale), siteName);
 
 const root = document.getElementById("root")!;
 if (publicRoute && root.hasChildNodes()) {

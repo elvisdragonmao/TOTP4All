@@ -62,3 +62,16 @@ Keep a protected backup of the encryption key with the D1 backup. Entries alread
 QR recognition runs entirely in the browser. The Worker encrypts setup secrets and share tokens with AES-GCM, and returns only current verification codes to authorized viewers. Google and GitHub sign-in use OAuth authorization codes with state and PKCE. OAuth access tokens are used to resolve identity during sign-in.
 
 Made by [Elvis Mao](https://github.com/elvisdragonmao). [Star TOTP4All on GitHub](https://github.com/elvisdragonmao/TOTP4All) if it helps your team.
+
+## Optional analytics
+
+Set the public build variables in `.env.production.local` or in the deployment environment before running the production build. With no provider configured, the app sends no analytics.
+
+| Variable                    | Purpose                                                               |
+| --------------------------- | --------------------------------------------------------------------- |
+| `VITE_ANALYTICS_DOMAIN`     | The hostname allowed to report pageviews, without its scheme or port. |
+| `VITE_ANALYTICS_SCRIPT_URL` | The HTTPS URL of an Umami tracker or another analytics script.        |
+| `VITE_UMAMI_WEBSITE_ID`     | The Umami site ID. Pair it with the tracker script URL.               |
+| `VITE_GA_MEASUREMENT_ID`    | An optional Google Analytics measurement ID starting with `G-`.       |
+
+The providers run in a sandboxed frame and receive public pageviews. A custom script can read the sanitized `window.analyticsPage` object in the frame. Do not put credentials in these variables.
